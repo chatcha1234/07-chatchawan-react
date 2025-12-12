@@ -4,8 +4,14 @@ const Navbar = () => {
   return (
     <nav>
       <div>
-        <link rel="stylesheet" href="Home" />
-        <link rel="stylesheet" href="Owner" />
+        <Link to="/">
+          Home
+        </Link>
+
+        <Link to="/owner">
+          Owner
+        </Link>
+
       </div>
     </nav>
   );
