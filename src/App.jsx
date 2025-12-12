@@ -1,90 +1,116 @@
-import { useState, useEffect, useCallback } from "react"; // ดึงของดีจาก React มาใช้: useState ไว้จำค่า, useEffect ไว้ทำตอนเปิดหน้าเว็บ, useCallback ไว้กันฟังก์ชันสร้างใหม่บ่อยๆ
-import { BrowserRouter, Routes, Route } from "react-router-dom"; // เครื่องมือช่วยเปลี่ยนหน้าโดยไม่ต้องโหลดใหม่
-import Layout from "./components/Layout"; // โครงหน้าเว็บหลัก (พวก Navbar อะไรแบบนี้)
-import Navbar from "./components/Navbar"; // เมนูบาร์ข้างบน
-import Home from "./Pages/Home"; // หน้าแรก
-import Owner from "./Pages/Owner"; // หน้าแนะนำตัวเรา
-import User from "./Pages/User"; // หน้าสำหรับ User ดูข้อมูล
-import Admin from "./Pages/Admin"; // หน้าแอดมิน ไว้จัดการข้อมูล
+// Thinking Process:
+// 1. App.jsx คือหัวใจหลักของเว็บ เปรียบเสมือนผู้จัดการใหญ่
+// 2. เราต้องเก็บข้อมูล Users (รายชื่อคน) ไว้ที่นี่ เพราะทั้งหน้า Admin และ User ต้องใช้ข้อมูลชุดเดียวกัน (Single Source of Truth)
+// 3. ฟังก์ชันการติดต่อ database (Mock API) อย่างเช่น ดึงข้อมูล (GET), เพิ่ม (POST), ลบ (DELETE) ก็ควรอยู่ที่นี่ จะได้จัดการง่ายๆ ที่เดียว
+// 4. ใช้ React Router (BrowserRouter) เพื่อจัดการการเปลี่ยนหน้าเว็บ โดยมี Navbar เป็นตัวกลาง
+// 5. ส่งข้อมูลและฟังก์ชันต่างๆ ไปให้ลูกน้อง (Components อื่นๆ) ผ่านทาง props
 
+import { useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Layout from "./components/Layout";
+import Navbar from "./components/Navbar";
+import Home from "./Pages/Home";
+import Owner from "./Pages/Owner";
+import User from "./Pages/User";
+import Admin from "./Pages/Admin";
 
-const mockApiUrl = "https://67eca027aa794fb3222e43e2.mockapi.io/members"; // ลิงก์เก็บข้อมูลหลังบ้าน (API)
+// เก็บ URL ของ API ไว้ในตัวแปร จะได้แก้ที่เดียว
+const mockApiUrl = "https://67eca027aa794fb3222e43e2.mockapi.io/members";
 
-const App = () => { // พระเอกของเรา Component หลักของเว็บ
-  const [users, setUsers] = useState([]); // กล่องเก็บรายชื่อคน เริ่มต้นเป็นกล่องเปล่าๆ
+const App = () => {
+  // สร้าง state สำหรับเก็บข้อมูล user, เริ่มต้นเป็น array ว่าง
+  const [users, setUsers] = useState([]);
 
-
-  const fetchUsers = useCallback(async () => { // ฟังก์ชันไปดึงรายชื่อคนจาก API (ใช้ useCallback จะได้ไม่สร้างใหม่ตอน render ซ้ำๆ)
+  // ฟังก์ชันสำหรับดึงข้อมูล user ทั้งหมดจาก API
+  const fetchUsers = async () => {
     try {
-      const response = await fetch(mockApiUrl); // ยิง request ไปขอข้อมูล
-      if (response.ok) { // ถ้าฝั่งนู้นบอกโอเค ส่งข้อมูลมาแล้ว
-        const data = await response.json(); // แปลงเกี่ยวเป็น JSON ที่เราอ่านรู้เรื่อง
-        setUsers(data); // เอาข้อมูลใส่กล่อง users ไว้
-      } else {
-        console.error("Failed to fetch data"); // ถ้ามีปัญหา ฟ้องใน console หน่อย
-      }
-    } catch (error) { // ถ้าซวย error ขัดข้องทางเทคนิค
-      console.error("Error fetching data:", error); // ปริ้น error ออกมาดู
+      // เรียก API ไปที่ URL ที่เตรียมไว้
+      const response = await fetch(mockApiUrl);
+      // แปลงข้อมูลที่ได้เป็น JSON
+      const data = await response.json();
+      // เอาข้อมูลใส่ใน state variable
+      setUsers(data);
+    } catch (error) {
+      // ถ้ามี error ให้แสดงใน console
+      console.error("Error:", error);
     }
-  }, []); // ใส่ [] ว่างๆ ไว้ บอกว่าสร้างฟังก์ชันนี้ทีเดียวพอตอนเริ่ม
+  };
 
+  // ใช้ useEffect เพื่อให้เรียก fetchUsers ครั้งแรกตอนเปิดโปรแกรม
+  useEffect(() => {
+    fetchUsers();
+  }, []);
 
-  useEffect(() => { // สั่งให้ทำงานตอนเปิดหน้าเว็บมาครั้งแรก
-    fetchUsers(); // ไปดึงข้อมูลมาแสดงเลย
-  }, [fetchUsers]); // รอดูว่าถ้า fetchUsers เปลี่ยน (ซึ่งไม่เปลี่ยนหรอก) ให้ทำใหม่
-
-
-  const createUser = async (user) => { // ฟังก์ชันสร้าง user ใหม่
+  // ฟังก์ชันสำหรับสร้าง user ใหม่
+  const createUser = async (user) => {
     try {
-      const response = await fetch(mockApiUrl, { // ส่งข้อมูลไปที่เดิม แต่บอกว่าเป็น POST (เพิ่มของ)
-        method: "POST",
+      // ส่งข้อมูลไปที่ API แบบ POST
+      const response = await fetch(mockApiUrl, {
+        method: "POST", // ระบุ method เป็น POST
         headers: {
-          "Content-Type": "application/json", // บอกเค้าว่าเราส่งไปเป็น JSON นะ
+          "Content-Type": "application/json", // บอกว่าข้อมูลที่ส่งไปเป็น JSON
         },
-        body: JSON.stringify(user), // แปลงข้อมูลคนที่จะเพิ่มเป็น text ส่งไป
+        body: JSON.stringify(user), // แปลง object user เป็น string
       });
-      if (response.ok) { // ถ้าเพิ่มสำเร็จ
-        fetchUsers(); // รีโหลดข้อมูลใหม่ จะได้เห็นชื่อที่เพิ่งเพิ่มทันที
+
+      // ถ้าบันทึกสำเร็จ (response.ok เป็น true)
+      if (response.ok) {
+        // ให้โหลดข้อมูลใหม่ทั้งหมด จะได้เห็นคนใหม่ในตาราง
+        fetchUsers();
       }
-    } catch (error) { // ถ้าพัง
-      console.error("Error creating user:", error); // บอก error มา
+    } catch (error) {
+      console.error("Error:", error);
     }
   };
 
-  const deleteUser = async (id) => { // ฟังก์ชันลบ user ตาม ID
+  // ฟังก์ชันสำหรับลบ user
+  const deleteUser = async (id) => {
     try {
-      const response = await fetch(`${mockApiUrl}/${id}`, { // ยิงไปที่ url เดิมแต่เติม id คนที่จะลบ
-        method: "DELETE", // บอกว่าเป็น DELETE (ลบนะจ๊ะ)
+      // ส่งคำสั่ง DELETE ไปที่ API พร้อมระบุ ID ของคนที่จะลบ
+      const response = await fetch(`${mockApiUrl}/${id}`, {
+        method: "DELETE",
       });
-      if (response.ok) { // ถ้าลบเสร็จ
-        fetchUsers(); // รีโหลดข้อมูลใหม่ คนที่โดนลบจะได้หายไปจากหน้าจอ
+
+      // ถ้าลบสำเร็จ
+      if (response.ok) {
+        // โหลดข้อมูลใหม่ หน้าจอจะได้อัปเดต
+        fetchUsers();
       }
-    } catch (error) { // ถ้าพัง
-      console.error("Error deleting user:", error); // ฟ้อง error
+    } catch (error) {
+      console.error("Error:", error);
     }
   };
 
-  return ( // ส่วนแสดงผลหน้าจอ
-    <BrowserRouter> {/* ตัวจัดการเปลี่ยนหน้าหลัก */}
-      <Routes> {/* กล่องรวมเส้นทางทั้งหมด */}
-        <Route path="/" element={<Layout />}> {/* เส้นทางหลัก ใช้ Layout ครอบทุกหน้าข้างใน */}
-          <Route index element={<Home />} /> {/* ถ้าเข้ามาหน้าแรกเฉยๆ ให้เจอ Home */}
+  return (
+    // ใช้ BrowserRouter ครอบแอปทั้งหมดเพื่อให้ใช้ Routing ได้
+    <BrowserRouter>
+      {/* กำหนด Routes ต่างๆ */}
+      <Routes>
+        {/* Layout หลักของเว็บ */}
+        <Route path="/" element={<Layout />}>
+          {/* หน้าแรก (Home) */}
+          <Route index element={<Home />} />
 
-          <Route path="user" element={<User users={users} />} /> {/* ถ้าไป /user ให้เจอหน้า User พร้อมส่งรายชื่อคนไปด้วย */}
+          {/* หน้า User ส่ง props users ไปให้แสดงผล */}
+          <Route path="user" element={<User users={users} />} />
+
+          {/* หน้า Admin ส่ง props ครบชุด (users, createUser, deleteUser) ไปให้จัดการ */}
           <Route
-            path="admin" // ถ้าไป /admin
+            path="admin"
             element={
-              <Admin // ให้เจอหน้า Admin
-                users={users} // ส่งรายชื่อคนไปโชว์
-                createUser={createUser} // ส่งเครื่องมือสร้างคนไปให้ใช้
-                deleteUser={deleteUser} // ส่งเครื่องมือลบคนไปให้ใช้
+              <Admin
+                users={users}
+                createUser={createUser}
+                deleteUser={deleteUser}
               />
             }
           />
-          <Route path="owner" element={<Owner />} /> {/* ถ้าไป /owner เจอหน้าแนะนำตัว */}
+
+          {/* หน้า Owner */}
+          <Route path="owner" element={<Owner />} />
         </Route>
       </Routes>
     </BrowserRouter>
   );
 };
-export default App; // ส่งออก App ไปให้ไฟล์อื่นเรียกใช้ได้ (ไฟล์ main.jsx เรียกตัวนี้แหละ)
+export default App;

@@ -1,32 +1,48 @@
-import { Link } from "react-router-dom"; // เอา Link มาใช้
-import { useState } from "react"; // เอา useState มาใช้จำค่าที่พิมพ์ในช่อง
+// Thinking Process:
+// 1. หน้า Admin มีหน้าที่ 2 อย่างคือ "เพิ่มคนใหม่" และ "ลบคนเก่า" และ "ดูรายชื่อ"
+// 2. แต่ Admin ไม่ได้เก็บข้อมูลเอง Admin รับข้อมูล (users) และคำสั่ง (createUser, deleteUser) มาจากลูกพี่ใหญ่ (App.jsx) ผ่าน props
+// 3. มีฟอร์มกรอกข้อมูล (Form) ก็ต้องมี state (name, lastname, position) ไว้จดจำค่าที่พิมพ์อยู่
+// 4. พอกดปุ่ม Save ก็เช็คก่อนว่ากรอกครบไหม ถ้าครบก็เรียกคำสั่ง createUser ที่ลูกพี่ให้มา
+// 5. ตารางแสดงผลก็แคบวนลูป (map) แสดงข้อมูลทีละแถว ถ้าไม่มีข้อมูลก็โชว์แถวว่างๆ ไปก่อน
 
-const Admin = ({ users, createUser, deleteUser }) => { // Component Admin รับ: รายชื่อ(users), ฟังก์ชันเพิ่ม(createUser), ฟังก์ชันลบ(deleteUser)
-    const [name, setName] = useState(""); // ตัวจำค่าชื่อที่พิมพ์อยู่
-    const [lastname, setLastname] = useState(""); // ตัวจำค่านามสกุลที่พิมพ์อยู่
-    const [position, setPosition] = useState(""); // ตัวจำค่าตำแหน่งที่พิมพ์อยู่
+import { Link } from "react-router-dom";
+import { useState } from "react";
 
-    const handleSave = () => { // ฟังก์ชันเวลากดปุ่ม Save
-        if (name && lastname && position) { // เช็คก่อนว่าพิมพ์ครบ 3 ช่องไหม
-            createUser({ name, lastname, position }); // ถ้าครบ ก็เรียกฟังก์ชันสร้างคนใหม่ ส่งข้อมูลไปเลย
-            setName(""); // เคลียร์ช่องชื่อให้ว่าง
-            setLastname(""); // เคลียร์ช่องนามสกุลให้ว่าง
-            setPosition(""); // เคลียร์ช่องตำแหน่งให้ว่าง
+const Admin = (props) => {
+    // สร้าง state สำหรับเก็บค่าใน input ทั้ง 3 ช่อง
+    const [name, setName] = useState("");
+    const [lastname, setLastname] = useState("");
+    const [position, setPosition] = useState("");
+
+    // ฟังก์ชันทำงานเมื่อกดปุ่ม Save
+    const handleSave = () => {
+        // ตรวจสอบว่ากรอกข้อมูลครบทุกช่องหรือไม่
+        if (name && lastname && position) {
+            // เรียกใช้ฟังก์ชัน createUser ที่ส่งมาจาก props เพื่อสร้าง user ใหม่
+            props.createUser({ name, lastname, position });
+
+            // ล้างค่าใน input ให้ว่างหลังจากบันทึกเสร็จ
+            setName("");
+            setLastname("");
+            setPosition("");
         }
     };
 
-    const tableHeaderStyle = { // สไตล์หัวตาราง จะได้ไม่ต้องก๊อแปะหลายที
+    // กำหนด style สำหรับหัวตาราง
+    const tableHeaderStyle = {
         padding: "10px",
         border: "1px solid #ccc",
         background: "#F5F5F5",
         fontWeight: "bold",
     };
-    const tableCellStyle = { padding: "10px", border: "1px solid #ccc" }; // สไตล์ช่องตาราง
+
+    // กำหนด style สำหรับช่องตาราง
+    const tableCellStyle = { padding: "10px", border: "1px solid #ccc" };
 
     return (
-        <div style={{ textAlign: "center", padding: "50px" }}> {/* กล่องใหญ่สุด จัดกลาง */}
+        <div style={{ textAlign: "center", padding: "50px" }}>
             <h1>Generation Thailand</h1>
-            <h1>Home - Admin Section</h1> {/* หัวข้อบอกว่านี่หน้า Admin */}
+            <h1>Home - Admin Section</h1>
 
             <div
                 style={{
@@ -36,7 +52,8 @@ const Admin = ({ users, createUser, deleteUser }) => { // Component Admin รั
                     gap: "50px",
                 }}
             >
-                <Link to="/user"> {/* ปุ่มไปหน้า User */}
+                {/* ลิงก์ไปหน้า User */}
+                <Link to="/user">
                     <button
                         style={{
                             padding: "20px 40px",
@@ -52,7 +69,9 @@ const Admin = ({ users, createUser, deleteUser }) => { // Component Admin รั
                         User Home View
                     </button>
                 </Link>
-                <Link to="/admin"> {/* ปุ่มไปหน้า Admin (หน้าปัจจุบันนี่แหละ) */}
+
+                {/* ลิงก์ไปหน้า Admin (หน้าปัจจุบัน) */}
+                <Link to="/admin">
                     <button
                         style={{
                             padding: "20px 40px",
@@ -73,37 +92,39 @@ const Admin = ({ users, createUser, deleteUser }) => { // Component Admin รั
             <div
                 style={{
                     marginTop: "50px",
-                    textAlign: "left", // ฟอร์มกรอกข้อมูล ชิดซ้ายสวยกว่า
-                    maxWidth: "800px", // กว้างสุดไม่เกินนี้
-                    margin: "50px auto", // จัดกึ่งกลางแนวนอน
+                    textAlign: "left",
+                    maxWidth: "800px",
+                    margin: "50px auto",
                 }}
             >
-                <h3>Create User Here</h3> {/* ส่วนเพิ่มคนใหม่ */}
+                <h3>Create User Here</h3>
                 <div
                     style={{
-                        display: "flex", // เรียง input แนวนอน
-                        gap: "20px", // ช่องห่างกันหน่อย
+                        display: "flex",
+                        gap: "20px",
                         alignItems: "center",
                         marginTop: "20px",
                     }}
                 >
+                    {/* ช่องกรอกชื่อ */}
                     <input
                         type="text"
-                        placeholder="Name" // ข้อความจางๆ บอกว่าต้องกรอกชื่อ
+                        placeholder="Name"
                         value={name} // ผูกค่ากับ state name
-                        onChange={(e) => setName(e.target.value)} // พิมพ์ปุ๊บ อัปเดต state name ปั๊บ
+                        onChange={(e) => setName(e.target.value)} // อัปเดต state เมื่อพิมพ์
                         style={{
                             padding: "10px",
                             borderRadius: "5px",
                             border: "1px solid #ccc",
-                            flex: 1, // ยืดให้เต็มพื้นที่
+                            flex: 1,
                         }}
                     />
+                    {/* ช่องกรอกนามสกุล */}
                     <input
                         type="text"
-                        placeholder="Last Name" // ข้อความจางๆ บอกว่าต้องกรอกนามสกุล
+                        placeholder="Last Name"
                         value={lastname} // ผูกค่ากับ state lastname
-                        onChange={(e) => setLastname(e.target.value)} // พิมพ์ปุ๊บ อัปเดต state lastname ปั๊บ
+                        onChange={(e) => setLastname(e.target.value)} // อัปเดต state เมื่อพิมพ์
                         style={{
                             padding: "10px",
                             borderRadius: "5px",
@@ -111,11 +132,12 @@ const Admin = ({ users, createUser, deleteUser }) => { // Component Admin รั
                             flex: 1,
                         }}
                     />
+                    {/* ช่องกรอกตำแหน่ง */}
                     <input
                         type="text"
-                        placeholder="Position" // ข้อความจางๆ บอกว่าต้องกรอกตำแหน่ง
+                        placeholder="Position"
                         value={position} // ผูกค่ากับ state position
-                        onChange={(e) => setPosition(e.target.value)} // พิมพ์ปุ๊บ อัปเดต state position ปั๊บ
+                        onChange={(e) => setPosition(e.target.value)} // อัปเดต state เมื่อพิมพ์
                         style={{
                             padding: "10px",
                             borderRadius: "5px",
@@ -123,11 +145,12 @@ const Admin = ({ users, createUser, deleteUser }) => { // Component Admin รั
                             flex: 1,
                         }}
                     />
+                    {/* ปุ่ม Save */}
                     <button
-                        onClick={handleSave} // กดปุ่มแล้วไปเรียก handleSave
+                        onClick={handleSave} // กดแล้วไปทำงานที่ handleSave
                         style={{
                             padding: "10px 30px",
-                            background: "#646cff", // ปุ่มสีม่วงๆ 
+                            background: "#646cff",
                             color: "white",
                             border: "none",
                             borderRadius: "5px",
@@ -145,7 +168,7 @@ const Admin = ({ users, createUser, deleteUser }) => { // Component Admin รั
                     marginTop: "50px",
                     display: "flex",
                     flexDirection: "column",
-                    alignItems: "center", // จัดตารางให้อยู่กลาง
+                    alignItems: "center",
                 }}
             >
                 <p
@@ -162,8 +185,8 @@ const Admin = ({ users, createUser, deleteUser }) => { // Component Admin รั
                 </p>
                 <table
                     style={{
-                        width: "80%", // กว้าง 80% ของจอ
-                        maxWidth: "800px", // แต่ไม่เกิน 800px
+                        width: "80%",
+                        maxWidth: "800px",
                         borderCollapse: "collapse",
                         background: "white",
                         boxShadow: "0 2px 5px rgba(0,0,0,0.05)",
@@ -174,12 +197,12 @@ const Admin = ({ users, createUser, deleteUser }) => { // Component Admin รั
                             <th style={tableHeaderStyle}>Name</th>
                             <th style={tableHeaderStyle}>Last Name</th>
                             <th style={tableHeaderStyle}>Position</th>
-                            <th style={tableHeaderStyle}>Action</th> {/* คอลัมน์ปุ่ม DELETE */}
+                            <th style={tableHeaderStyle}>Action</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {users.length === 0 ? ( // ถ้าไม่มีคน (users เป็น 0)
-                            // ก็โชว์ตารางเปล่าๆ รอไว้ก่อน
+                        {props.users.length === 0 ? (
+                            // ถ้าไม่มีข้อมูล user แสดงแถวว่างๆ
                             <>
                                 <tr>
                                     <td style={tableCellStyle}>&nbsp;</td>
@@ -201,18 +224,19 @@ const Admin = ({ users, createUser, deleteUser }) => { // Component Admin รั
                                 </tr>
                             </>
                         ) : (
-                            // ถ้ามีข้อมูล user แล้ว ก็วนลูปแสดงออกมา
-                            users.map((user) => (
-                                <tr key={user.id}> {/* ใส่ key กัน React งง */}
+                            // ถ้ามี user ให้วนลูปแสดงทีละแถว
+                            props.users.map((user) => (
+                                <tr key={user.id}>
                                     <td style={tableCellStyle}>{user.name}</td>
                                     <td style={tableCellStyle}>{user.lastname}</td>
                                     <td style={tableCellStyle}>{user.position}</td>
                                     <td style={tableCellStyle}>
+                                        {/* ปุ่ม Delete เรียก props.deleteUser เมื่อกด */}
                                         <span
-                                            onClick={() => deleteUser(user.id)} // กดแล้วไปเรียก deleteUser ส่ง id ไปให้ลบ
+                                            onClick={() => props.deleteUser(user.id)}
                                             style={{
-                                                color: "red", // สีแดงเตือนภัย
-                                                cursor: "pointer", // เมาส์รูปมือ
+                                                color: "red",
+                                                cursor: "pointer",
                                                 fontWeight: "bold",
                                             }}
                                         >
@@ -229,4 +253,4 @@ const Admin = ({ users, createUser, deleteUser }) => { // Component Admin รั
     );
 };
 
-export default Admin; // ส่งออกไปใช้
+export default Admin;

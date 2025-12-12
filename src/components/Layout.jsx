@@ -1,17 +1,24 @@
-import { Outlet } from "react-router-dom"; // เครื่องมือที่คอยบอกว่าจะเอาเนื้อหาหน้าไหนมาแหย่ไว้ตรงกลาง
-import Navbar from "./Navbar"; // แถบเมนูด้านบนที่ทำไว้
+// Thinking Process:
+// 1. Layout คือโครงร่างหลักของเว็บไซต์ เปรียบเสมือนแม่พิมพ์
+// 2. ทุกหน้าต้องมี Navbar อยู่ข้างบนเสมอ เลยเอา Navbar มาใส่ไว้ที่นี่
+// 3. ส่วนเนื้อหาข้างล่างจะเปลี่ยนไปเรื่อยๆ ตามหน้า (Home, User, Admin) เลยใช้ <Outlet /> เป็นตัวแทน (Placeholder)
 
-const Layout = () => { // โครงร่างหลักของหน้าเว็บ
+import { Outlet } from "react-router-dom";
+import Navbar from "./Navbar";
+
+const Layout = () => {
   return (
     <div>
-      <Navbar /> {/* แปะเมนูไว้ด้านบนก่อนเลย */}
+      {/* ใส่ Navbar ไว้ข้างบนทุกหน้า */}
+      <Navbar />
 
 
-      <div style={{ padding: '0' }}> {/* กล่องเนื้อหาหลัก */}
-        <Outlet /> {/* เนื้อหาของแต่ละหน้า (User, Admin, Home) จะถูกเอามาแปะตรงนี้แหละ */}
+      <div style={{ padding: '0' }}>
+        {/* Outlet เป็นช่องว่างที่จะเอาหน้าอื่นๆ (Home, User, Admin) มาแสดง */}
+        <Outlet />
       </div>
     </div>
 
   );
 };
-export default Layout; // ส่งออกไปให้คนอื่นใช้
+export default Layout;

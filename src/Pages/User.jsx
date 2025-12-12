@@ -1,28 +1,38 @@
-import { Link } from "react-router-dom"; // เอา Link มาใช้ไปหน้าอื่น
+// Thinking Process:
+// 1. หน้า User มีหน้าที่ดูข้อมูลอย่างเดียว ไม่ต้องแก้ไขอะไร
+// 2. รับข้อมูลรายชื่อ (users) มาจาก App.jsx ผ่าน props เหมือนกัน
+// 3. แสดงผลเป็นตาราง (Table) เหมือนหน้า Admin แต่ไม่มีปุ่มลบ
+// 4. มีปุ่มกดสลับไปมาระหว่างหน้า User กับ Admin เพื่อความสะดวก
 
-const User = ({ users }) => { // รับข้อมูล users มาจาก App.jsx
-    const tableHeaderStyle = { // สไตล์หัวตาราง แยกออกมาเขียนตรงนี้จะได้แก้ที่เดียว
+import { Link } from "react-router-dom";
+
+const User = (props) => {
+    // กำหนด style สำหรับหัวตาราง
+    const tableHeaderStyle = {
         padding: "10px",
-        border: "1px solid #ccc", // เส้นขอบเทาๆ
-        background: "#F5F5F5", // พื้นหลังหัวตารางสีเทาอ่อน
-        fontWeight: "bold", // ตัวหนา
+        border: "1px solid #ccc",
+        background: "#F5F5F5",
+        fontWeight: "bold",
     };
-    const tableCellStyle = { padding: "10px", border: "1px solid #ccc" }; // สไตล์ช่องในตาราง
+
+    // กำหนด style สำหรับช่องตาราง
+    const tableCellStyle = { padding: "10px", border: "1px solid #ccc" };
 
     return (
-        <div style={{ textAlign: "center", padding: "50px" }}> {/* จัดกลางทั้งหน้า เว้นขอบ 50px */}
-            <h1>Generation Thailand</h1> {/* หัวข้อ */}
-            <h1>Home - User Section</h1> {/* หัวข้อย่อยบอกว่านี่หน้า User นะ */}
+        <div style={{ textAlign: "center", padding: "50px" }}>
+            <h1>Generation Thailand</h1>
+            <h1>Home - User Section</h1>
 
             <div
                 style={{
                     marginTop: "30px",
-                    display: "flex", // วางเรียงแนวนอน
-                    justifyContent: "center", // อยู่ตรงกลาง
-                    gap: "50px", // ปุ่มห่างกัน
+                    display: "flex",
+                    justifyContent: "center",
+                    gap: "50px",
                 }}
             >
-                <Link to="/user"> {/* ปุ่มไปหน้า User (หน้าตัวเองนี่แหละ) */}
+                {/* ลิงก์ไปหน้า User (หน้าปัจจุบัน) */}
+                <Link to="/user">
                     <button
                         style={{
                             padding: "20px 40px",
@@ -30,15 +40,17 @@ const User = ({ users }) => { // รับข้อมูล users มาจา�
                             fontWeight: "bold",
                             background: "white",
                             border: "none",
-                            borderRadius: "10px", // มุมมน
-                            boxShadow: "0 4px 6px rgba(0,0,0,0.1)", // เงา
-                            cursor: "pointer", // เมาส์เป็นรูปมือ
+                            borderRadius: "10px",
+                            boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
+                            cursor: "pointer",
                         }}
                     >
                         User Home View
                     </button>
                 </Link>
-                <Link to="/admin"> {/* ปุ่มไปหน้า Admin */}
+
+                {/* ลิงก์ไปหน้า Admin */}
+                <Link to="/admin">
                     <button
                         style={{
                             padding: "20px 40px",
@@ -61,16 +73,16 @@ const User = ({ users }) => { // รับข้อมูล users มาจา�
                     marginTop: "50px",
                     display: "flex",
                     flexDirection: "column",
-                    alignItems: "center", // จัดตารางให้อยู่ตรงกลาง
+                    alignItems: "center",
                 }}
             >
                 <p
                     style={{
-                        width: "80%", // กว้างเกือบเต็ม
-                        maxWidth: "800px", // แต่ม่าเกิน 800px
-                        textAlign: "left", // ตัวหนังสือชิดซ้าย
-                        marginBottom: "10px", // เว้นร่างจากตารางหน่อย
-                        color: "#888", // สีเทาจางๆ
+                        width: "80%",
+                        maxWidth: "800px",
+                        textAlign: "left",
+                        marginBottom: "10px",
+                        color: "#888",
                         fontSize: "0.9rem",
                     }}
                 >
@@ -80,21 +92,21 @@ const User = ({ users }) => { // รับข้อมูล users มาจา�
                     style={{
                         width: "80%",
                         maxWidth: "800px",
-                        borderCollapse: "collapse", // เส้นขอบตารางชิดกัน
+                        borderCollapse: "collapse",
                         background: "white",
                         boxShadow: "0 2px 5px rgba(0,0,0,0.05)",
                     }}
                 >
                     <thead>
                         <tr>
-                            <th style={tableHeaderStyle}>Name</th> {/* หัวข้อชื่อ */}
-                            <th style={tableHeaderStyle}>Last Name</th> {/* หัวข้อนามสกุล */}
-                            <th style={tableHeaderStyle}>Position</th> {/* หัวข้อตำแหน่ง */}
+                            <th style={tableHeaderStyle}>Name</th>
+                            <th style={tableHeaderStyle}>Last Name</th>
+                            <th style={tableHeaderStyle}>Position</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {users.length === 0 ? ( // เช็คว่ามีข้อมูล user ส่งมาไหม
-                            // ถ้ายังไม่มี (หรือโหลดไม่เสร็จ) ก็โชว์ตารางเปล่าๆ ไปก่อน
+                        {props.users.length === 0 ? (
+                            // ถ้าไม่มี user ให้แสดงแถวว่างๆ ไว้ก่อน
                             <>
                                 <tr>
                                     <td style={tableCellStyle}>&nbsp;</td>
@@ -113,9 +125,9 @@ const User = ({ users }) => { // รับข้อมูล users มาจา�
                                 </tr>
                             </>
                         ) : (
-                            // ถ้ามีข้อมูลแล้ว ก็วนลูป (map) เอาข้อมูลออกมาแสดงทีละบรรทัด
-                            users.map((user) => (
-                                <tr key={user.id}> {/* ต้องมี key ให้ React รู้ว่าบรรทัดไหนเป็นบรรทัดไหน */}
+                            // ใช้ map วนลูปข้อมูล users ที่ได้มาจาก props เพื่อแสดงผลทีละแถว
+                            props.users.map((user) => (
+                                <tr key={user.id}>
                                     <td style={tableCellStyle}>{user.name}</td>
                                     <td style={tableCellStyle}>{user.lastname}</td>
                                     <td style={tableCellStyle}>{user.position}</td>
@@ -129,4 +141,4 @@ const User = ({ users }) => { // รับข้อมูล users มาจา�
     );
 };
 
-export default User; // ส่งออกไปใช้
+export default User;
