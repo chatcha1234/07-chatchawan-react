@@ -5,7 +5,9 @@ const Layout = () => {
   return (
     <div>
       <Navbar />
-      <div>
+
+      
+      <div style={{padding:'0'}}>
         <Outlet/>
       </div>
     </div>
